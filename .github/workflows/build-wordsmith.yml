@@ -4,9 +4,6 @@ on:
   pull_request:
     types: [labeled]
 
-env:
-  REGISTRY_REPO: ${{ secrets.DOCKERHUB_USERNAME }}/wordsmith
-
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
@@ -28,7 +25,12 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Tag & Push (3 tags)
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
+          # Docker exige un nom en minuscules, sans espaces
+          DH_USER=$(printf '%s' "$DOCKERHUB_USERNAME" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+          REGISTRY_REPO="$DH_USER/wordsmith"
           SHORT_SHA=$(echo "${{ github.event.pull_request.head.sha }}" | cut -c1-7)
           for TAG in "${{ matrix.image }}-latest" \
                      "${{ matrix.image }}-pr-${{ github.event.pull_request.number }}" \
