@@ -1,0 +1,24 @@
+services:
+  db:
+    build:
+      context: ./db
+      dockerfile: db.dockerfile
+    container_name: wordsmith-db
+    ports:
+      - "2000:5432"
+  web:
+    build:
+      context: ./web
+      dockerfile: web.dockerfile
+    container_name: wordsmith-web
+    volumes:
+      - ./web/static:/app/static
+    ports:
+      - "2100:80"
+  words:
+    build:
+      context: ./words
+      dockerfile: words.dockerfile
+    container_name: wordsmith-words
+    ports:
+      - "2200:8080"
